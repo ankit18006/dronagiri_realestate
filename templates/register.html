@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Register – Dronagiri Real Estate{% endblock %}
+
+{% block auth_content %}
+<div class="auth-bg">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-logo">🏢</div>
+      <h1>Create Account</h1>
+      <p>Dronagiri Real Estate DMS</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="flash flash-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('register') }}" class="auth-form" novalidate>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" class="form-control" placeholder="Choose a username" required minlength="3">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Min. 6 characters" required minlength="6">
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </div>
+  </div>
+  <div class="auth-bg-pattern"></div>
+</div>
+{% endblock %}

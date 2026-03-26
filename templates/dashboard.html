@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – Dronagiri Real Estate{% endblock %}
+{% block page_title %}Document Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon">📄</div>
+    <div class="stat-body"><div class="stat-value">{{ total }}</div><div class="stat-label">Total Documents</div></div>
+  </div>
+  <div class="stat-card stat-green">
+    <div class="stat-icon">✅</div>
+    <div class="stat-body"><div class="stat-value">{{ active }}</div><div class="stat-label">Active</div></div>
+  </div>
+  <div class="stat-card stat-yellow">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-body"><div class="stat-value">{{ pending }}</div><div class="stat-label">Pending</div></div>
+  </div>
+  <div class="stat-card stat-teal">
+    <div class="stat-icon">🏆</div>
+    <div class="stat-body"><div class="stat-value">{{ done }}</div><div class="stat-label">Completed</div></div>
+  </div>
+  <div class="stat-card stat-gold">
+    <div class="stat-icon">₹</div>
+    <div class="stat-body"><div class="stat-value">₹{{ "{:,.0f}".format(total_value) }}</div><div class="stat-label">Total Deal Value</div></div>
+  </div>
+</div>
+
+<div class="charts-row">
+  <div class="chart-card">
+    <div class="chart-header"><h3>Documents by Type</h3></div>
+    <div class="chart-body"><canvas id="typeChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-header"><h3>Status Breakdown</h3></div>
+    <div class="chart-body"><canvas id="statusChart"></canvas></div>
+  </div>
+  <div class="chart-card chart-wide">
+    <div class="chart-header"><h3>Monthly Document Activity</h3></div>
+    <div class="chart-body"><canvas id="monthlyChart"></canvas></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-header">
+    <h3>All Documents</h3>
+    <a href="{{ url_for('add_document') }}" class="btn btn-primary btn-sm">＋ New Document</a>
+  </div>
+  <form method="GET" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="🔍 Search title, client, address…">
+    <select name="status" class="form-control form-select">
+      <option value="">All Statuses</option>
+      {% for s in all_statuses %}
+        <option value="{{ s }}" {% if filter_status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select name="type" class="form-control form-select">
+      <option value="">All Types</option>
+      {% for t in all_types %}
+        <option value="{{ t }}" {% if filter_type == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Clear</a>
+  </form>
+
+  {% if docs %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>#</th><th>Title</th><th>Type</th><th>Client</th><th>Plot No.</th><th>Area (sqft)</th><th>Deal Value (₹)</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for doc in docs %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td class="doc-title">{{ doc['title'] }}</td>
+          <td><span class="badge badge-type">{{ doc['doc_type'] }}</span></td>
+          <td>{{ doc['client_name'] }}</td>
+          <td>{{ doc['plot_no'] or '—' }}</td>
+          <td>{{ doc['area_sqft']|int if doc['area_sqft'] else '—' }}</td>
+          <td>{{ '₹{:,.0f}'.format(doc['deal_value']) if doc['deal_value'] else '—' }}</td>
+          <td><span class="badge badge-{{ doc['status']|lower }}">{{ doc['status'] }}</span></td>
+          <td>{{ doc['created_at'][:10] }}</td>
+          <td class="actions-cell">
+            <a href="{{ url_for('view_document', doc_id=doc['id']) }}" class="btn-icon" title="View">👁</a>
+            <a href="{{ url_for('edit_document', doc_id=doc['id']) }}" class="btn-icon" title="Edit">✏</a>
+            <form method="POST" action="{{ url_for('delete_document', doc_id=doc['id']) }}" style="display:inline" onsubmit="return confirm('Delete this document?')">
+              <button type="submit" class="btn-icon btn-icon-danger" title="Delete">🗑</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📂</div>
+    <p>No documents found. <a href="{{ url_for('add_document') }}">Add your first document →</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chartDefaults = { plugins: { legend: { labels: { color: '#c8d0e0', font: { family: 'DM Sans' } } } } };
+new Chart(document.getElementById('typeChart'), {
+  type: 'doughnut',
+  data: { labels: {{ doc_types|tojson }}, datasets: [{ data: {{ type_vals|tojson }},
+    backgroundColor: ['#4f8ef7','#2ecc71','#f39c12','#e74c3c','#9b59b6','#1abc9c','#e67e22'], borderWidth: 0 }] },
+  options: { ...chartDefaults, cutout: '65%' }
+});
+new Chart(document.getElementById('statusChart'), {
+  type: 'pie',
+  data: { labels: {{ stat_labels|tojson }}, datasets: [{ data: {{ stat_vals|tojson }},
+    backgroundColor: ['#f39c12','#4f8ef7','#2ecc71','#e74c3c'], borderWidth: 0 }] },
+  options: { ...chartDefaults }
+});
+fetch('/api/chart_data').then(r=>r.json()).then(d=>{
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: { labels: d.monthly_labels, datasets: [{ label: 'Documents Added', data: d.monthly_counts,
+      backgroundColor: 'rgba(79,142,247,0.7)', borderRadius: 6, borderSkipped: false }] },
+    options: { ...chartDefaults, scales: {
+      x: { ticks:{color:'#8899aa'}, grid:{color:'#1e2a3a'} },
+      y: { ticks:{color:'#8899aa'}, grid:{color:'#1e2a3a'}, beginAtZero:true }
+    }}
+  });
+});
+</script>
+{% endblock %}

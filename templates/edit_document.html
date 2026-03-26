@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Edit Document – Dronagiri Real Estate{% endblock %}
+{% block page_title %}Edit Document{% endblock %}
+{% block content %}
+<div class="form-card">
+  <div class="form-card-header">
+    <h2>✏ Edit Document</h2>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">← Back</a>
+  </div>
+  <form method="POST" class="doc-form" novalidate>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Document Title *</label>
+        <input type="text" name="title" class="form-control" required value="{{ doc['title'] }}">
+      </div>
+      <div class="form-group">
+        <label>Document Type *</label>
+        <select name="doc_type" class="form-control form-select" required>
+          {% for t in all_types %}<option value="{{ t }}" {% if doc['doc_type']==t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Client / Party Name *</label>
+        <input type="text" name="client_name" class="form-control" required value="{{ doc['client_name'] }}">
+      </div>
+      <div class="form-group">
+        <label>Status *</label>
+        <select name="status" class="form-control form-select" required>
+          {% for s in all_statuses %}<option value="{{ s }}" {% if doc['status']==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>Property Address *</label>
+      <input type="text" name="property_addr" class="form-control" required value="{{ doc['property_addr'] }}">
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Plot No.</label><input type="text" name="plot_no" class="form-control" value="{{ doc['plot_no'] or '' }}"></div>
+      <div class="form-group"><label>Survey No.</label><input type="text" name="survey_no" class="form-control" value="{{ doc['survey_no'] or '' }}"></div>
+      <div class="form-group"><label>Area (sqft)</label><input type="number" name="area_sqft" class="form-control" step="0.01" value="{{ doc['area_sqft'] or '' }}"></div>
+      <div class="form-group"><label>Deal Value (₹)</label><input type="number" name="deal_value" class="form-control" step="0.01" value="{{ doc['deal_value'] or '' }}"></div>
+    </div>
+    <div class="form-group full">
+      <label>Notes / Remarks</label>
+      <textarea name="notes" class="form-control" rows="3">{{ doc['notes'] or '' }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Document</button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

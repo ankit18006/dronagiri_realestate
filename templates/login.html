@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Login – Dronagiri Real Estate{% endblock %}
+
+{% block auth_content %}
+<div class="auth-bg">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-logo">🏢</div>
+      <h1>Dronagiri Real Estate</h1>
+      <p>Document Management System</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="flash flash-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}" class="auth-form" novalidate>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" class="form-control" placeholder="Enter your username" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+    </div>
+
+    <div class="demo-creds">
+      <p><strong>Demo Credentials</strong></p>
+      <p>Admin: <code>admin</code> / <code>Admin@123</code></p>
+      <p>User: <code>vishal</code> / <code>Vishal@123</code></p>
+    </div>
+  </div>
+  <div class="auth-bg-pattern"></div>
+</div>
+{% endblock %}
